@@ -40,8 +40,8 @@ public class BreakthroughCanvas extends GridGameCanvas {
         submitWorkingMove(stringToMove(currentSelectedMove));
     }
 
-    private final Image wPawnImage = getImage("wpawn.gif");
-    private final Image bPawnImage = getImage("bpawn.gif");
+    private final Image wPawnImage = getImage("Chess", "White_Pawn.png");
+    private final Image bPawnImage = getImage("Chess", "Black_Pawn.png");
     protected void renderCell(int xCell, int yCell, Graphics g) {
         xCell++;
         yCell++;
