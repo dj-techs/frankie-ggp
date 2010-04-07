@@ -10,7 +10,7 @@ import apps.kiosk.templates.GameCanvas_FancyGrid;
 public class NumberTicTacToeCanvas extends GameCanvas_FancyGrid {
     public static final long serialVersionUID = 0x1;
     
-    public String getGameName() { return "Numeric Tic-Tac-Toe"; }
+    public String getGameName() { return "Tic-Tac-Toe (Numeric)"; }
     protected String getGameKIF() { return "numbertictactoe"; }
     protected int getGridHeight() { return 3; }
     protected int getGridWidth() { return 3; }
