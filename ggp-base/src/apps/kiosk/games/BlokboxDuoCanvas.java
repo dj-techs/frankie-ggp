@@ -115,7 +115,11 @@ public class BlokboxDuoCanvas extends GameCanvas_SimpleGrid {
             } else if (cellPlayer.equals("purple")) {
                 g.setColor(Color.MAGENTA);
             }
-            CommonGraphics.drawDisc(g);
+            int width = g.getClipBounds().width;
+            int height = g.getClipBounds().height;            
+            g.fillRect(0, 0, width, height);
+            g.setColor(Color.black);
+            g.drawRect(0, 0, width, height);
         }
     }
     

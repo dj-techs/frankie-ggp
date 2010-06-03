@@ -14,30 +14,38 @@
 (role purple)
 (role orange)
 
+(init (cell 7 8 orange))
+(init (cell 8 7 purple))
+
 ;; CONTROL PROPOSITIONS
 (init (control purple))
-(<= (next (control orange))
-    (true (control purple)))
-(<= (next (control purple))
-    (true (control orange)))
+
+(opponent orange purple)
+(opponent purple orange)
+
+(<= (next (control ?colorn))
+    (true (control ?colorp))
+    (opponent ?colorn ?colorp))
 
 ;; OWNERSHIP PROPOSITIONS
 (<= (init (owns ?color ?num))
     (role ?color)
     (pieceIndex ?num))
 
-(<= (hasPieces ?color)
-    (pieceIndex ?x)
-    (true (owns ?color ?x)))
+;; TERMINAL/GOAL
 
-;; STUB
+(<= (hasLegalMove ?color)
+    (legal ?color ?move))
 (<= terminal
     (true (control ?color))
-    (not (hasPieces ?color)))
-
-;; STUB
-(<= (goal ?color 100)
-    (role ?color))
+    (not (hasLegalMove ?color)))
+(<= (goal ?color 0)
+    (true (control ?color))
+    (not (hasLegalMove ?color)))
+(<= (goal ?colorx 100)
+    (opponent ?color ?colorx)
+    (true (control ?color))
+    (not (hasLegalMove ?color))) 
 
 (<= (legal ?color noop)
     (role ?color)
@@ -54,7 +62,11 @@
 
 (<= (next (owns ?color ?num))
     (true (owns ?color ?num))
-    (not (does ?color (place ?num ?orientation ?x ?y))))
+    (not (justUsedPiece ?color ?num)))
+(<= (justUsedPiece ?color ?num)
+    (board ?x)
+    (board ?y)
+    (does ?color (place ?num ?orientation ?x ?y)))
 
 (<= (legal ?color (place ?num ?orientation ?x ?y))
     (true (control ?color))
@@ -64,9 +76,10 @@
     (orientation ?orientation)
 ;;    (not (orientation_dup ?num ?orientation))
     (not (collision ?num ?orientation ?x ?y))
-;;    (cornerTouching ?num ?orientation ?x ?y ?color)
-;;    (not (sideTouching ?num ?orientation ?x ?y ?color))
-    )
+    (not (offBoardX ?num ?orientation ?x))
+    (not (offBoardY ?num ?orientation ?y))
+    (cornerTouching ?num ?orientation ?x ?y ?color)
+    (not (sideTouching ?num ?orientation ?x ?y ?color)))
 
 (<= (collision ?num ?orientation ?x ?y)
     (pieceOriented ?num ?orientation ?dx ?dy)
@@ -74,28 +87,51 @@
     (sum ?y ?dy ?cy)
     (role ?color)
     (true (cell ?cx ?cy ?color)))
-    
-;;(<= (cornerTouching ?num ?orientation ?x ?y ?color)
-;;    (pieceOriented ?num ?orientation ?dx ?dy)
-;;    (diagNeighbor ?dx ?dy ?nx ?ny)
-;;    (sum ?x ?dx ?nx)
-;;    (sum ?y ?dy ?ny)
-;;    (true (cell ?nx ?ny ?color)))
-    
-;;(<= (sideTouching ?num ?orientation ?x ?y ?color)
-;;    (pieceOriented ?num ?orientation ?dx ?dy)
-;;    (sideNeighbor ?dx ?dy ?nx ?ny)
-;;    (sum ?x ?dx ?nx)
-;;    (sum ?y ?dy ?ny)
-;;    (true (cell ?nx ?ny ?color)))
 
-;; NEED TO IMPLEMENT: diagNeighbor, sideNeighbor
+(<= (offBoardX ?num ?orientation ?x)
+    (board ?x)
+    (pieceOriented ?num ?orientation ?dx ?dy)
+    (sum ?x ?dx ?cx)
+    (invalid ?cx))
+(<= (offBoardY ?num ?orientation ?y)
+    (board ?y)
+    (pieceOriented ?num ?orientation ?dx ?dy)
+    (sum ?y ?dy ?cy)
+    (invalid ?cy))           
+    
+(<= (cornerTouching ?num ?orientation ?x ?y ?color)
+    (pieceOriented ?num ?orientation ?dx ?dy)
+    (diagNeighbor ?qx ?qy)
+    (sum ?x ?dx ?zx)
+    (sum ?y ?dy ?zy)
+    (sum ?zx ?qx ?nx)
+    (sum ?zy ?qy ?ny)    
+    (true (cell ?nx ?ny ?color)))
+    
+(<= (sideTouching ?num ?orientation ?x ?y ?color)
+    (pieceOriented ?num ?orientation ?dx ?dy)
+    (sideNeighbor ?qx ?qy)
+    (sum ?x ?dx ?zx)
+    (sum ?y ?dy ?zy)
+    (sum ?zx ?qx ?nx)
+    (sum ?zy ?qy ?ny)    
+    (true (cell ?nx ?ny ?color)))
+
+(diagNeighbor 1 1)
+(diagNeighbor 1 -1)
+(diagNeighbor -1 1)
+(diagNeighbor -1 -1)
+
+(sideNeighbor 0 1)
+(sideNeighbor 1 0)
+(sideNeighbor 0 -1)
+(sideNeighbor -1 0) 
 
 (<= (pieceOriented ?num ?orientation ?nx ?ny)
     (piece ?num ?dx ?dy)
     (reorient ?orientation ?dx ?dy ?nx ?ny))
 
-(<= (reorient 1 ?dx ?dy ?dx ?dy) (board 1) )
+(<= (reorient 1 ?dx ?dy ?dx ?dy) (board 1))
 ;; MORE COMPLEX ORIENTATIONS
 ;; DISABLED UNTIL LATER
 ;;
@@ -281,6 +317,11 @@
 (piece 21 1 1)
 
 ;; ARITHMETIC DEFINITIONS
+(invalid -4)
+(invalid -3)
+(invalid -2)
+(invalid -1)
+(invalid 0)
 (board 1)
 (board 2)
 (board 3)
@@ -295,8 +336,14 @@
 (board 12)
 (board 13)
 (board 14)
+(invalid 15)
+(invalid 16)
+(invalid 17)
+(invalid 18)
+(invalid 19)
+(invalid 20)
 
-(<= (sum ?x 0 ?x) (board 1) )
+(<= (sum ?x 0 ?x) (board ?x))
 (<= (sum ?x 1 ?z)
     (succ ?x ?z))
 (<= (sum ?x 2 ?z)
@@ -310,8 +357,27 @@
     (succ ?x ?a)
     (succ ?a ?b)
     (succ ?b ?c)
+    (succ ?c ?z))
+(<= (sum ?z -1 ?x)
+    (succ ?x ?z))
+(<= (sum ?z -2 ?x)
+    (succ ?x ?y)
+    (succ ?y ?z))
+(<= (sum ?z -3 ?x)
+    (succ ?x ?a)
+    (succ ?a ?b)
+    (succ ?b ?z))  
+(<= (sum ?z -4 ?x)
+    (succ ?x ?a)
+    (succ ?a ?b)
+    (succ ?b ?c)
     (succ ?c ?z))     
 
+(succ -4 -3)
+(succ -3 -2)
+(succ -2 -1)
+(succ -1 0)
+(succ 0 1)
 (succ 1 2)
 (succ 2 3)
 (succ 3 4)
@@ -325,3 +391,9 @@
 (succ 11 12)
 (succ 12 13)
 (succ 13 14)
+(succ 14 15)
+(succ 15 16)
+(succ 16 17)
+(succ 17 18)
+(succ 18 19)
+(succ 19 20)
