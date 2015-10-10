@@ -13,18 +13,18 @@ targetCompatibility = 1.7
  */
 dependencies {
     compile files(
-        'lib/Guava/guava-14.0.1.jar',
-        'lib/Jython/jython.jar',
-        'lib/Clojure/clojure.jar',
-        'lib/Batik/batik-1.7.jar',
-        'lib/FlyingSaucer/core-renderer.jar',
-        'lib/javassist/javassist.jar',
-        'lib/reflections/reflections-0.9.9-RC1.jar',
-        'lib/Htmlparser/htmlparser-1.4.jar',
+        '../lib/Guava/guava-14.0.1.jar',
+        '../lib/Jython/jython.jar',
+        '../lib/Clojure/clojure.jar',
+        '../lib/Batik/batik-1.7.jar',
+        '../lib/FlyingSaucer/core-renderer.jar',
+        '../lib/javassist/javassist.jar',
+        '../lib/reflections/reflections-0.9.9-RC1.jar',
+        '../lib/Htmlparser/htmlparser-1.4.jar',
     )
     testCompile files(
-        'lib/JUnit/junit-4.11.jar',
-        'lib/JUnit/hamcrest-core-1.3.jar',
+        '../lib/JUnit/junit-4.11.jar',
+        '../lib/JUnit/hamcrest-core-1.3.jar',
     )
 }
 
@@ -40,7 +40,7 @@ repositories {
  * appear in Eclipse.
  */
 def sourceJars = [
-    'lib/Guava/guava-14.0.1.jar' : 'lib/Guava/guava-14.0.1-sources.jar'
+    '../lib/Guava/guava-14.0.1.jar' : '../lib/Guava/guava-14.0.1-sources.jar'
 ];
 
 /*
@@ -63,7 +63,7 @@ eclipse {
                         def absolutePath = classpathEntry.attribute('path')
                         if (absolutePath.contains('/lib/')) {
                             def startIndex = absolutePath.indexOf('/lib/') + 1
-                            def relativePath = absolutePath.substring(startIndex)
+                            def relativePath = '../' + absolutePath.substring(startIndex)
                             classpathEntry.attributes().put('path', relativePath)
                         }
 
@@ -78,17 +78,6 @@ eclipse {
             }
         }
     }
-}
-
-/*
- * It's convenient when working in Eclipse to have a test suite containing
- * all available tests. However, Gradle normally runs every test it can find
- * automatically, which would cause all tests to be run twice. This bit of
- * configuration prevents that from happening; Gradle just runs the test suite
- * instead.
- */
-test {
-    include 'org/ggp/base/test/AllTests.class'
 }
 
 
