@@ -15,6 +15,7 @@ targetCompatibility = 1.7
 dependencies {
     compile project(':gdl-core')
     compile project(':state-machines')
+    compile project(':games')
     compile files(
         '../lib/Guava/guava-14.0.1.jar',
         '../lib/Jython/jython.jar',
