@@ -32,13 +32,13 @@ public class FrankieUniversalGamer extends FrankieGamer {
 	public void stateMachineMetaGame(long timeout) throws TransitionDefinitionException, MoveDefinitionException, GoalDefinitionException
 	{
 		// Configure Settings
-		buffer = 3000;
-		long metagamebuffer = 4000;
+		buffer = 4500;
+		long metagamebuffer = 6000;
 
 		// Start timer
 		long finishBy = timeout - metagamebuffer;
 		timer = new Timer();
-		timer.initTimer(finishBy);
+		timer.initTimer(timeout, finishBy);
 
 		System.out.println("================= New Game =================");
 		System.out.println(getName());	// Print the agent's name
@@ -63,8 +63,11 @@ public class FrankieUniversalGamer extends FrankieGamer {
 		assert(currentState != null);
 		Node root = searchFn.getRoot(currentState);
 		searchFn.MCTS(root);
-		//searchFn.printTree(root, 1, 0);
 		System.out.println("Number of Initial Depth Charges: " + root.visits);
+
+		if(timer.isExpired()){
+			System.out.println("METAGAMING TIMER IS EXPIRED");
+		}
 	}
 
 	// ----- Select Move ----- //
@@ -79,7 +82,7 @@ public class FrankieUniversalGamer extends FrankieGamer {
 		turn += 1;
 		System.out.println(" ------------- Turn " + turn + " ------------- ");
 
-		timer.initTimer(finishBy);
+		timer.initTimer(timeout, finishBy);
 
 		// Get randomized list of moves
 		List<Move> moves = stateMachine.getLegalMoves(getCurrentState(), agent);
@@ -96,6 +99,11 @@ public class FrankieUniversalGamer extends FrankieGamer {
 
 		// Don't touch
 		notifyObservers(new GamerSelectedMoveEvent(moves, action, stop - start));
+
+		if(timer.isExpired()){
+			buffer += 500;	// Increase buffer if we timeout
+			System.out.println("TIMER IS EXPIRED");
+		}
 		return action;
 	}
 
