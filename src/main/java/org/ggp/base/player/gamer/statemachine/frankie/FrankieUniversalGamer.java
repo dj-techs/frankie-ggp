@@ -40,7 +40,6 @@ public class FrankieUniversalGamer extends FrankieGamer {
 		timer = new Timer();
 		timer.initTimer(timeout, finishBy);
 
-
 		System.out.println("================= New Game =================");
 		System.out.println(getName());	// Print the agent's name
 
@@ -50,24 +49,15 @@ public class FrankieUniversalGamer extends FrankieGamer {
 		turn = 0;	// Print the agent's name
 
 		// Determine if game is single-player or multi-player and init MCTS
-		if(roles.size() > 1){
-			System.out.println("Multi-Player Game");
-			searchFn = new MultiPlayerMonteCarloTreeSearch(stateMachine, agent, timer);
-		}
-		else {
-			System.out.println("Single-Player Game");
-			searchFn = new SinglePlayerMonteCarloTreeSearch(stateMachine, agent, timer);
-		}
+		if(roles.size() > 1) System.out.println("Multi-Player Game");
+		else System.out.println("Single-Player Game");
+
+		searchFn = new MonteCarloTreeSearch(stateMachine, agent, timer);
 
 		// Start computing the game tree during meta game
 		MachineState currentState = getCurrentState();
-		System.out.println("All Moves = " + stateMachine.findActions(agent));
-		System.out.println("Current Moves = " + stateMachine.getLegalMoves(currentState, agent));
-		assert(currentState != null);
-
 		Node root = searchFn.getRoot(currentState);
 		searchFn.MCTS(root);
-		System.out.println("Number of Initial Depth Charges: " + root.visits);
 
 		if(timer.isExpired()){
 			System.out.println("METAGAMING TIMER IS EXPIRED");
@@ -110,18 +100,4 @@ public class FrankieUniversalGamer extends FrankieGamer {
 		}
 		return action;
 	}
-
-
-	@Override
-	public void stateMachineStop() {
-		// Cleanup when the match ends normally
-		try {
-			int reward = stateMachine.getGoal(getCurrentState(), agent);
-			System.out.println("Game over. Final Reward: " + reward);
-
-		} catch (GoalDefinitionException e) {
-			System.out.println("Goal Definition Exception: Failed to retrive final reward");
-		}
-	}
-
 }
